@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>東京駅 乗り換えガイド</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;0,8..60,800;1,8..60,300;1,8..60,400&family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --ink:#2a2418;--ink-2:#4a4038;--ink-3:#8a7e6c;--ink-4:#b8ae9a;--ink-5:#d8d0c0;
+    --surface:#faf8f4;--surface-2:#f4f1ea;--surface-3:#e8e2d6;
+    --card:#ffffff;
+    --accent:#c45522;--accent-light:#fef0e8;--accent-muted:#e8a880;
+    --green:#3a8a48;--green-light:#eef7f0;
+    --amber:#b8860b;--amber-light:#fdf6e8;
+    --red:#b91c1c;--red-light:#fef2f2;
+    --blue:#2563eb;--blue-light:#eff4ff;
+    --purple:#6b5ec4;--purple-light:#f0edf8;
+    --radius:8px;--radius-lg:12px;
+    --font-serif:'Source Serif 4','Noto Sans JP',Georgia,serif;
+    --font-sans:'DM Sans','Noto Sans JP',sans-serif;
+    --shadow-sm:0 1px 3px rgba(42,36,24,0.04);
+    --shadow-md:0 4px 12px rgba(42,36,24,0.07);
+    --border-thick:2px solid var(--ink);
+    --border-thin:1px solid var(--surface-3);
+  }
+
+  body{font-family:var(--font-serif);background:var(--surface);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;line-height:1.6;}
+  .container{max-width:640px;margin:0 auto;padding:0 20px;}
+
+  /* ===== Header ===== */
+  .header{padding:14px 0 12px;border-bottom:var(--border-thick);}
+  .header-inner{display:flex;align-items:baseline;justify-content:space-between;}
+  .header-brand{font-size:22px;font-weight:300;color:var(--ink);line-height:1.1;letter-spacing:-1px;font-style:italic;}
+  .header-sub{font-size:10px;color:var(--ink-4);font-family:var(--font-sans);letter-spacing:0.5px;}
+
+  /* ===== Metrics Bar ===== */
+  .metrics{border-bottom:var(--border-thin);padding:10px 0;}
+  .metrics-inner{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:center;}
+  .metric{text-align:center;}
+  .metric-val{font-size:24px;font-weight:300;font-family:var(--font-sans);line-height:1;}
+  .metric-label{font-size:8px;color:var(--ink-4);letter-spacing:1px;margin-top:3px;font-family:var(--font-sans);text-transform:uppercase;}
+  .metric-sep{text-align:center;font-size:16px;color:var(--ink-4);}
+  .mv-green{color:var(--green);}
+  .mv-red{color:var(--red);}
+  .mv-accent{color:var(--accent);}
+
+  /* ===== Alert ===== */
+  .alert{margin:16px 0;padding:14px 18px;border-left:3px solid var(--red);background:var(--red-light);border-radius:0 var(--radius-lg) var(--radius-lg) 0;}
+  .alert-title{font-size:14px;font-weight:700;color:var(--red);font-family:var(--font-sans);margin-bottom:4px;}
+  .alert-body{font-size:12px;color:var(--ink-2);line-height:1.7;}
+  .alert-body strong{color:var(--red);}
+
+  /* ===== Section Label ===== */
+  .section-label{font-size:10px;font-weight:700;letter-spacing:3px;color:var(--ink-4);text-transform:uppercase;font-family:var(--font-sans);margin:24px 0 14px;display:flex;align-items:center;gap:10px;}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--surface-3);}
+
+  /* ===== Step Card ===== */
+  .step-card{background:var(--card);border:var(--border-thin);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px;box-shadow:var(--shadow-sm);}
+  .step-head{padding:14px 18px;border-bottom:var(--border-thin);display:flex;align-items:center;gap:12px;}
+  .step-num{width:32px;height:32px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;font-family:var(--font-sans);color:#fff;}
+  .sn-1{background:var(--green);}
+  .sn-2{background:var(--accent);}
+  .sn-3{background:var(--red);}
+  .sn-4{background:var(--blue);}
+  .sn-5{background:var(--purple);}
+  .step-head-text h3{font-size:14px;font-weight:700;color:var(--ink);font-family:var(--font-sans);}
+  .step-head-text p{font-size:10px;color:var(--ink-4);font-family:var(--font-sans);letter-spacing:0.3px;}
+  .step-body{padding:16px 18px;}
+  .step-body p{font-size:13px;color:var(--ink-2);line-height:1.8;}
+  .step-body p strong{color:var(--ink);font-weight:600;}
+
+  /* ===== Action Box ===== */
+  .action-box{margin-top:12px;padding:16px;background:var(--surface-2);border-radius:var(--radius-lg);border:var(--border-thin);}
+  .action-box-title{font-size:18px;font-weight:800;color:var(--ink);margin-bottom:6px;font-family:var(--font-sans);line-height:1.3;}
+  .action-box-desc{font-size:13px;color:var(--ink-2);line-height:1.7;}
+  .action-box-desc strong{color:var(--ink);}
+
+  /* ===== Callout ===== */
+  .callout{margin-top:12px;padding:10px 14px;border-radius:var(--radius);font-size:12px;line-height:1.7;font-family:var(--font-sans);}
+  .callout strong{font-weight:700;}
+  .co-red{background:var(--red-light);color:var(--red);border-left:2px solid var(--red);}
+  .co-green{background:var(--green-light);color:var(--green);border-left:2px solid var(--green);}
+  .co-amber{background:var(--amber-light);color:var(--amber);border-left:2px solid var(--amber);}
+  .co-blue{background:var(--blue-light);color:var(--blue);border-left:2px solid var(--blue);}
+  .co-accent{background:var(--accent-light);color:var(--accent);border-left:2px solid var(--accent);}
+
+  /* ===== Tag ===== */
+  .tag{display:inline-block;font-size:9px;font-weight:800;padding:2px 8px;border-radius:4px;white-space:nowrap;font-family:var(--font-sans);letter-spacing:0.3px;margin-bottom:6px;}
+  .tag-red{background:var(--red-light);color:var(--red);}
+  .tag-green{background:var(--green-light);color:var(--green);}
+  .tag-accent{background:var(--accent-light);color:var(--accent);}
+  .tag-amber{background:var(--amber-light);color:var(--amber);}
+  .tag-blue{background:var(--blue-light);color:var(--blue);}
+
+  /* ===== Train Diagram ===== */
+  .train-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px -18px 0;padding:0 18px 8px;}
+  .train-inner{min-width:620px;}
+  .dir-row{display:flex;justify-content:space-between;font-size:9px;color:var(--ink-4);font-family:var(--font-sans);letter-spacing:0.5px;margin-bottom:6px;min-width:620px;}
+  .cars-row{display:flex;gap:2px;min-width:620px;}
+  .car{flex:1;min-width:44px;border-radius:6px;padding:7px 2px 5px;text-align:center;border:1.5px solid var(--surface-3);background:var(--card);}
+  .car-num{font-size:14px;font-weight:800;font-family:var(--font-sans);margin-bottom:1px;}
+  .car-type{font-size:8px;color:var(--ink-4);font-family:var(--font-sans);letter-spacing:0.3px;}
+  .car-free{border-color:var(--amber);background:var(--amber-light);}
+  .car-free .car-num{color:var(--amber);}
+  .car-rsv{border-color:rgba(37,99,235,0.3);background:var(--blue-light);}
+  .car-rsv .car-num{color:var(--blue);}
+  .car-grn{border-color:rgba(58,138,72,0.3);background:var(--green-light);}
+  .car-grn .car-num{color:var(--green);}
+  .car-gc{border-color:rgba(107,94,196,0.3);background:var(--purple-light);}
+  .car-gc .car-num{color:var(--purple);}
+  .car-best{border-color:var(--green);border-width:2.5px;background:var(--green-light);position:relative;transform:translateY(-3px);box-shadow:var(--shadow-md);}
+  .car-best::after{content:'★ BEST';position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:800;color:var(--green);font-family:var(--font-sans);white-space:nowrap;}
+  .car-best .car-num{color:var(--green);}
+  .car-good{border-color:var(--green);background:var(--green-light);}
+  .car-good .car-num{color:var(--green);}
+  .car-good .car-type{color:var(--green);}
+  .esc-row{display:flex;gap:2px;min-width:620px;margin-top:5px;}
+  .esc-cell{flex:1;min-width:44px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:7px;font-weight:700;font-family:var(--font-sans);text-align:center;line-height:1.2;}
+  .esc-south{background:var(--accent-light);border:1px solid var(--accent-muted);color:var(--accent);}
+  .esc-north{background:var(--blue-light);border:1px solid rgba(37,99,235,0.25);color:var(--blue);}
+  .esc-elev{background:var(--purple-light);border:1px solid rgba(107,94,196,0.3);color:var(--purple);}
+  .esc-empty{background:transparent;}
+  .scroll-hint{text-align:center;font-size:10px;color:var(--ink-4);font-family:var(--font-sans);margin:4px 0 8px;letter-spacing:1px;}
+
+  /* ===== Floor Map ===== */
+  .floor-map{margin-top:14px;}
+  .fm-floor{margin-bottom:6px;}
+  .fm-label{font-size:9px;color:var(--ink-4);letter-spacing:1.5px;font-family:var(--font-sans);font-weight:700;margin-bottom:4px;}
+  .fm-box{background:var(--surface-2);border-radius:var(--radius);padding:10px 14px;border:var(--border-thin);}
+  .fm-name{font-size:12px;font-weight:700;font-family:var(--font-sans);}
+  .fm-detail{font-size:10px;color:var(--ink-4);font-family:var(--font-sans);}
+  .fm-badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:10px;font-weight:700;font-family:var(--font-sans);margin-top:5px;}
+  .fmb-here{background:var(--green-light);color:var(--green);border:1px solid rgba(58,138,72,0.3);}
+  .fmb-goal{background:var(--accent-light);color:var(--accent);border:1px solid var(--accent-muted);}
+  .fm-connector{text-align:center;padding:3px 0;}
+  .fm-line{width:2px;height:18px;background:var(--surface-3);margin:0 auto;border-radius:2px;}
+  .fm-gate{background:var(--blue-light);border:1px dashed rgba(37,99,235,0.35);border-radius:var(--radius);padding:8px;text-align:center;font-size:11px;font-weight:700;color:var(--blue);font-family:var(--font-sans);margin:4px 0;}
+  .fm-gate small{display:block;font-size:9px;font-weight:400;color:var(--ink-4);margin-top:2px;}
+  .fm-time{text-align:center;font-size:10px;color:var(--ink-4);font-family:var(--font-sans);margin-top:8px;letter-spacing:0.5px;}
+
+  /* ===== Checklist ===== */
+  .checklist{margin-top:12px;display:flex;flex-direction:column;gap:6px;}
+  .check-item{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--surface-2);border-radius:var(--radius);border:var(--border-thin);font-size:13px;font-weight:600;font-family:var(--font-sans);color:var(--ink-2);}
+  .check-icon{font-size:18px;flex-shrink:0;}
+
+  /* ===== Summary ===== */
+  .summary{margin:20px 0;padding:18px 20px;background:var(--green-light);border:1px solid rgba(58,138,72,0.25);border-radius:var(--radius-lg);text-align:center;}
+  .summary-emoji{font-size:32px;margin-bottom:6px;}
+  .summary-title{font-size:18px;font-weight:800;color:var(--green);font-family:var(--font-sans);margin-bottom:6px;}
+  .summary-desc{font-size:13px;color:var(--ink-2);line-height:1.7;}
+
+  /* ===== Tips Grid ===== */
+  .tips-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+  .tip{background:var(--card);border:var(--border-thin);border-radius:var(--radius);padding:12px 14px;}
+  .tip-icon{font-size:18px;margin-bottom:6px;}
+  .tip-title{font-size:12px;font-weight:700;color:var(--ink);font-family:var(--font-sans);margin-bottom:3px;}
+  .tip-desc{font-size:10px;color:var(--ink-3);line-height:1.6;font-family:var(--font-sans);}
+
+  /* ===== Footer ===== */
+  .footer{text-align:center;padding:24px 0;font-size:9px;color:var(--ink-4);font-family:var(--font-sans);letter-spacing:1px;}
+
+  .spacer{height:8px;}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ===== Header ===== -->
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-brand">Transfer Guide</div>
+      <div class="header-sub">TOKYO STATION</div>
+    </div>
+  </div>
+
+  <!-- ===== Metrics ===== -->
+  <div class="metrics">
+    <div class="metrics-inner">
+      <div class="metric">
+        <div class="metric-val mv-green">7:36</div>
+        <div class="metric-label">到着 20番線</div>
+      </div>
+      <div class="metric-sep">→</div>
+      <div class="metric">
+        <div class="metric-val mv-red">24分</div>
+        <div class="metric-label">乗り換え時間</div>
+      </div>
+      <div class="metric-sep">→</div>
+      <div class="metric">
+        <div class="metric-val mv-accent">8:00</div>
+        <div class="metric-label">発車 19番線</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Alert ===== -->
+  <div class="alert">
+    <div class="alert-title">⚠ スムーズに行けば約5分、混雑時は約10分</div>
+    <div class="alert-body">
+      迷わなければ余裕あり。このガイド通りに進めばOK。
+    </div>
+  </div>
+
+  <!-- ===== STEP 1 ===== -->
+  <div class="section-label">STEP 1 — 乗車前</div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num sn-1">1</div>
+      <div class="step-head-text">
+        <h3>たにがわの5号車に乗る</h3>
+        <p>熊谷駅</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="action-box">
+        <div class="action-box-title">5号車に乗れば<br>降りて3秒でエスカレーター</div>
+        <div class="action-box-desc">
+          東京駅で降りた時、<strong>東海道新幹線への乗り換えに一番近いエスカレーター</strong>が5号車のすぐ横にあります。
+        </div>
+      </div>
+      <div class="callout co-green">
+        <strong>5号車が混んでたら7号車でもOK。</strong>7号車付近にもエスカレーターがあります。
+      </div>
+
+      <div class="spacer"></div>
+      <div class="scroll-hint">← 編成図 横スクロール →</div>
+      <div class="train-scroll">
+        <div class="train-inner">
+          <div class="dir-row">
+            <span>← 1号車｜東京（先頭）</span>
+            <span>越後湯沢方面｜12号車 →</span>
+          </div>
+          <div class="cars-row">
+            <div class="car car-free"><div class="car-num">1</div><div class="car-type">自由席</div></div>
+            <div class="car car-free"><div class="car-num">2</div><div class="car-type">自由席</div></div>
+            <div class="car car-free"><div class="car-num">3</div><div class="car-type">自由席</div></div>
+            <div class="car car-free"><div class="car-num">4</div><div class="car-type">自由席</div></div>
+            <div class="car car-free car-best"><div class="car-num">5</div><div class="car-type">自由席</div></div>
+            <div class="car car-free"><div class="car-num">6</div><div class="car-type">自由席</div></div>
+            <div class="car car-good"><div class="car-num">7</div><div class="car-type">指定席</div></div>
+            <div class="car car-rsv"><div class="car-num">8</div><div class="car-type">指定席</div></div>
+            <div class="car car-rsv"><div class="car-num">9</div><div class="car-type">指定席</div></div>
+            <div class="car car-rsv"><div class="car-num">10</div><div class="car-type">指定席</div></div>
+            <div class="car car-grn"><div class="car-num">11</div><div class="car-type">グリーン</div></div>
+            <div class="car car-gc"><div class="car-num">12</div><div class="car-type">グラン</div></div>
+          </div>
+          <div class="esc-row">
+            <div class="esc-cell esc-empty"></div>
+            <div class="esc-cell esc-empty"></div>
+            <div class="esc-cell esc-empty"></div>
+            <div class="esc-cell esc-empty"></div>
+            <div class="esc-cell esc-south">▼ 南のりかえ</div>
+            <div class="esc-cell esc-empty"></div>
+            <div class="esc-cell esc-south">▼ 南のりかえ</div>
+            <div class="esc-cell esc-elev">EV</div>
+            <div class="esc-cell esc-empty"></div>
+            <div class="esc-cell esc-north">▼ 北のりかえ</div>
+            <div class="esc-cell esc-empty"></div>
+            <div class="esc-cell esc-north">▼ 北のりかえ</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout co-accent">
+        <strong>「南のりかえ口」が東海道新幹線への最短ルート。</strong>5号車付近のエスカレーターが南のりかえ口に直結しています。
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 2 ===== -->
+  <div class="section-label">STEP 2 — 東京駅で降りる</div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num sn-2">2</div>
+      <div class="step-head-text">
+        <h3>降りたらエスカレーターで1階へ</h3>
+        <p>東京駅 20番線ホーム（2階・高架ホーム）</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="action-box">
+        <div class="action-box-title">ドアを出たら<br>エスカレーターで1階に降りる</div>
+        <div class="action-box-desc">
+          5号車から降りると、<strong>すぐ近くにエスカレーター</strong>があります。20番線は<strong>2階の高架ホーム</strong>なので、エスカレーターで<strong>1階に降りてください</strong>。<strong>「南のりかえ口」</strong>の案内表示に従って降りればOK。
+        </div>
+      </div>
+      <div class="callout co-green">
+        <strong>迷ったら駅員さんに一言：</strong>「東海道新幹線の乗り換えはどちらですか？」で即解決。
+      </div>
+
+      <div class="floor-map">
+        <div class="fm-floor">
+          <div class="fm-label">2F（高架ホーム）</div>
+          <div class="fm-box">
+            <div class="fm-name" style="color:var(--green);">JR東日本エリア</div>
+            <div class="fm-detail">東北・北陸・上越新幹線</div>
+            <div class="fm-badge fmb-here">📍 今ここ：20番線</div>
+          </div>
+        </div>
+        <div class="fm-connector">
+          <div style="text-align:center;font-size:11px;color:var(--ink-3);font-family:var(--font-sans);font-weight:700;">↓ エスカレーターで降りる</div>
+        </div>
+        <div class="fm-floor">
+          <div class="fm-label">1F（改札＋東海道新幹線ホーム）</div>
+          <div class="fm-box">
+            <div class="fm-name" style="color:var(--blue);">南のりかえ口（乗換改札）</div>
+            <div class="fm-detail">ICタッチ → 紙の乗車票を受け取る</div>
+          </div>
+          <div style="height:6px;"></div>
+          <div class="fm-box">
+            <div class="fm-name" style="color:var(--accent);">JR東海エリア（八重洲側）</div>
+            <div class="fm-detail">東海道・山陽新幹線</div>
+            <div class="fm-badge fmb-goal">🚄 ゴール：19番線</div>
+          </div>
+        </div>
+        <div class="fm-time">所要時間：約5分（混雑時 約10分）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 3 ===== -->
+  <div class="section-label">STEP 3 — 改札を通る</div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num sn-3">3</div>
+      <div class="step-head-text">
+        <h3>改札でICタッチ → 紙を受け取る</h3>
+        <p>最重要ポイント</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="tag tag-red">⚡ 絶対に覚えて</div>
+      <div class="action-box">
+        <div class="action-box-title">「新幹線乗換改札」で<br>ICカードをタッチ</div>
+        <div class="action-box-desc">
+          エスカレーターで1階に降りると<strong>「南のりかえ口」の乗換改札</strong>があります。ここで<strong>ICカード（Suica等）をタッチ</strong>すると、小さな紙（乗車票）が出てきます。
+        </div>
+      </div>
+      <div class="callout co-red">
+        <strong>出てきた紙は絶対に捨てないで！</strong><br>京都駅で出る時にこの紙が必要です。
+      </div>
+
+      <div class="checklist">
+        <div class="check-item"><span class="check-icon">📱</span> ICカード → タッチ済み</div>
+        <div class="check-item"><span class="check-icon">🎫</span> 紙の乗車票 → ポケットに入れた</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 4 ===== -->
+  <div class="section-label">STEP 4 — 19番線ホームへ</div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num sn-4">4</div>
+      <div class="step-head-text">
+        <h3>改札を抜けたらホームはすぐ</h3>
+        <p>南のりかえ口を出たらもう東海道新幹線エリア</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="action-box">
+        <div class="action-box-title">「19番線」の表示を<br>見つけてホームへ上がる</div>
+        <div class="action-box-desc">
+          南のりかえ口の改札を通ると、<strong>もう東海道新幹線エリアの中</strong>です。天井の案内看板に<strong>「18・19番線」</strong>の表示があるので、それに従ってホームへ上がってください。
+        </div>
+      </div>
+      <div class="callout co-green">
+        <strong>改札からホームまでは近い。</strong>迷わなければ数分で到着します。落ち着いて看板を見ればOK。
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 5 ===== -->
+  <div class="section-label">STEP 5 — のぞみに乗車</div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num sn-5">5</div>
+      <div class="step-head-text">
+        <h3>19番線でのぞみに乗る</h3>
+        <p>おつかれさま！あとは乗るだけ</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>19番線ホームに着いたら、チケットの<strong>号車番号を確認</strong>して乗車。のぞみは<strong>始発駅なので既にホームに停まっている</strong>ことが多いです。</p>
+      <div class="callout co-red">
+        <strong>京都駅で降りる時の注意！</strong><br>
+        出口改札ではICタッチだけではダメ。<strong>紙の乗車票を改札機に入れてから</strong>ICタッチしてください。
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Summary ===== -->
+
+  <!-- ===== Tips ===== -->
+  <div class="section-label">TIPS</div>
+  <div class="tips-grid">
+    <div class="tip">
+      <div class="tip-icon">🎫</div>
+      <div class="tip-title">紙は捨てない</div>
+      <div class="tip-desc">改札で出た乗車票は京都到着まで必ず持つ</div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">📍</div>
+      <div class="tip-title">案内板を信じる</div>
+      <div class="tip-desc">「東海道新幹線」の表示を追えば絶対たどり着ける</div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">🏃</div>
+      <div class="tip-title">早歩きで行く</div>
+      <div class="tip-desc">距離が長いので改札を出たら急ぐこと</div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">❓</div>
+      <div class="tip-title">迷ったら駅員</div>
+      <div class="tip-desc">「のぞみに乗りたい」と言えばすぐ案内してくれる</div>
+    </div>
+  </div>
+
+  <!-- ===== Footer ===== -->
+  <div class="footer">KYOTO TRIP 2026.3.14 — 3.16</div>
+
+</div>
+
+</body>
+</html>
